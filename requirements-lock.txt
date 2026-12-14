@@ -1,0 +1,11 @@
+# Exact versions used to train the reported models and run the tests (2026-12-10, Python 3.12.10).
+# Install with: pip install -r requirements-lock.txt
+joblib==1.6.0
+matplotlib==3.11.2
+numpy==2.5.5
+openpyxl==3.1.5
+pandas==3.1.2
+plotly==7.2.0
+pytest==9.2.0
+scikit-learn==1.10.0
+streamlit==1.68.0

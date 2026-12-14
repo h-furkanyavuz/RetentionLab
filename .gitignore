@@ -1,0 +1,49 @@
+# --- Python / tooling -------------------------------------------------------
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ipynb_checkpoints/
+.vscode/
+.idea/
+*.egg-info/
+
+# --- Private research data (never commit) -----------------------------------
+# YouTube Studio exports, annotation workbooks, validation sheets, transcripts
+# and anything derived from them stay local. See data/README.md.
+data/*
+!data/.gitkeep
+!data/README.md
+*.xlsx
+*.xls
+*.csv
+*.tsv
+*.ods
+*.parquet
+transcripts/
+*.txt.orig
+
+# --- Internal documents ------------------------------------------------------
+/docs/PROJECT_STATUS_AND_AUDIT.md
+# Meeting forms, application forms and drafts. Use `git add -f` to publish one on purpose.
+*.doc
+*.docx
+*.pdf
+
+# --- Generated model artifacts and reports -----------------------------------
+/models/
+/reports/
+*.joblib
+*.pkl
+
+# --- Local tool configuration (contains machine paths) -----------------------
+.claude/
+.github/modernize/
+
+# --- Secrets ---------------------------------------------------------------
+.env
+.env.*
+*.pem
+*.key
+.streamlit/secrets.toml

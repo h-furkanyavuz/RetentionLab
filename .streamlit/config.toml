@@ -1,0 +1,17 @@
+[theme]
+base = "light"
+primaryColor = "#257de0"
+backgroundColor = "#f6f7fb"
+secondaryBackgroundColor = "#ffffff"
+textColor = "#191919"
+font = "sans serif"
+
+[browser]
+gatherUsageStats = false
+
+[server]
+# Local only: a trained app shows private channel data. Streamlit listens on all interfaces by default.
+address = "localhost"
+
+[client]
+toolbarMode = "minimal"
