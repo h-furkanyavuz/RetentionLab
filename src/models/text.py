@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import re
+import unicodedata
 
 _TURKISH_CHARS = set("çğıöşüÇĞİÖŞÜ")
 _TURKISH_WORDS = {
@@ -19,7 +20,7 @@ _QUOTES = str.maketrans({"“": '"', "”": '"'})
 
 
 def _normalise(text: str) -> str:
-    return str(text).translate(_APOSTROPHES).translate(_QUOTES)
+    return unicodedata.normalize("NFC", str(text)).translate(_APOSTROPHES).translate(_QUOTES)
 
 
 def preprocess_en(text: str) -> str:
@@ -52,6 +53,7 @@ def detect_language(text: str) -> str:
     """
     if not text or not text.strip():
         return "unknown"
+    text = unicodedata.normalize("NFC", text)
     words = re.findall(r"[\wçğıöşüÇĞİÖŞÜ]+", text.lower())
     tr_score = sum(w in _TURKISH_WORDS for w in words) + 2 * sum(ch in _TURKISH_CHARS for ch in text)
     en_score = sum(w in _ENGLISH_WORDS for w in words)
@@ -65,4 +67,4 @@ def detect_language(text: str) -> str:
 
 
 def word_count(text: str) -> int:
-    return len(re.findall(r"\w+", str(text)))
+    return len(re.findall(r"\w+", unicodedata.normalize("NFC", str(text))))

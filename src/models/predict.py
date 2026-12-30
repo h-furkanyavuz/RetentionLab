@@ -17,6 +17,7 @@ Example
 """
 from __future__ import annotations
 
+import unicodedata
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -67,16 +68,16 @@ def confidence_level(p: float) -> str:
 def validate_inputs(hook_text: str, duration_s, market: str) -> tuple[str, float, str]:
     if hook_text is None or not str(hook_text).strip():
         raise ValueError("Please enter the hook text (the opening narration of the Short).")
-    text = str(hook_text).strip()
+    text = unicodedata.normalize("NFC", str(hook_text)).strip()
     if len(text) > MAX_HOOK_CHARS:
         raise ValueError(f"The hook is longer than {MAX_HOOK_CHARS} characters; enter only the opening hook.")
     try:
         d = float(duration_s)
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, OverflowError):
         raise ValueError("Duration must be a number of seconds.") from None
-    if not np.isfinite(d) or d <= 0 or d > 600:
+    if not np.isfinite(d) or d < 1 or d > 600:
         raise ValueError("Duration must be between 1 and 600 seconds.")
-    if market not in SYSTEM_LABELS:
+    if not isinstance(market, str) or market not in SYSTEM_LABELS:
         raise ValueError(f"Audience must be one of {sorted(SYSTEM_LABELS)}.")
     return text, d, market
 
