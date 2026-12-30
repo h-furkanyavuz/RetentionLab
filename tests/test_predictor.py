@@ -42,3 +42,16 @@ def test_predictions_are_deterministic(predictor):
     a = predictor.predict("Bu adam eski bir lastikten ne yapacak?", 30, "TR")
     b = predictor.predict("Bu adam eski bir lastikten ne yapacak?", 30, "TR")
     assert a.category == b.category and a.apv == b.apv
+
+
+@needs_artifacts
+@pytest.mark.parametrize("hook,market", [
+    ("She thought her parents forgot her birthday, but they had planned something much bigger.", "EN"),
+    ("Eğer telefonunuz suya düşerse sakın onu pirincin içine koymayın.", "TR"),
+])
+def test_category_terms_come_from_the_hook(predictor, hook, market):
+    """Term explanations must work for whichever linear text classifier was selected."""
+    r = predictor.predict(hook, 30, market)
+    assert r.category_terms, "no explanatory terms returned"
+    lowered = hook.lower()
+    assert all(all(word in lowered for word in term.split()) for term in r.category_terms)

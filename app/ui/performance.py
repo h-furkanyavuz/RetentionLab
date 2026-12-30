@@ -51,14 +51,28 @@ def _overview(predictor: RetentionLabPredictor) -> None:
                    "mix (Mystery is 70 % of Turkish labels) and APV spread.")
 
 
+def _describe_classifier(name: str, market: str) -> str:
+    """Plain description of the selected candidate, derived from its name."""
+    feats = "TF-IDF word + character n-grams" if "word_char" in name else "TF-IDF word n-grams"
+    if "complement_nb" in name:
+        algo = "Complement Naive Bayes"
+    elif "logreg_balanced" in name:
+        algo = "class-balanced logistic regression"
+    elif "logreg" in name:
+        algo = "logistic regression"
+    else:
+        algo = "the selected classifier"
+    return f"{feats} with {LANGUAGE_NAMES[market]}-specific preprocessing and {algo}"
+
+
 def _classifier(market: str, m: dict) -> None:
     if not m:
         st.info("Classifier metrics not found. Run `python -m scripts.train_models`.")
         return
     t, base = m["test"], next(r for r in m["test_all_candidates"] if r["model"] == "majority_class")
-    st.markdown(f"Selected model: `{m['selected_model']}`: TF-IDF word + character n-grams with "
-                f"{LANGUAGE_NAMES[market]}-specific preprocessing and class-balanced logistic regression, chosen by "
-                f"grouped 5-fold cross-validated macro-F1 on {m['split']['train']} {LANGUAGE_NAMES[market]} hooks.")
+    st.markdown(f"Selected model: `{m['selected_model']}`: {_describe_classifier(m['selected_model'], market)}, "
+                f"chosen by grouped 5-fold cross-validated macro-F1 on {m['split']['train']} "
+                f"{LANGUAGE_NAMES[market]} hooks.")
     cols = st.columns(4)
     with cols[0]:
         ui.tile("Hold-out accuracy", ui.pct(t["accuracy"], 1), f"majority baseline {ui.pct(base['accuracy'], 1)}")
@@ -66,7 +80,7 @@ def _classifier(market: str, m: dict) -> None:
         ui.tile("Hold-out macro F1", f"{t['macro_f1']:.2f}", f"baseline {base['macro_f1']:.2f}")
     with cols[2]:
         ui.tile("Balanced accuracy", ui.pct(t["balanced_accuracy"], 1),
-                f"mean recall over {len(m['supported_labels'])} categories")
+                f"mean recall, {len(m['split'].get('test_label_counts', m['supported_labels']))} test categories")
     with cols[3]:
         ui.tile("Test / total hooks", f"{t['n']} / {m['split']['total']}", "grouped hold-out ≈ 20%")
     if m["unsupported_labels"]:
@@ -103,7 +117,7 @@ def _classifier(market: str, m: dict) -> None:
         if h and h.get("match_consensus") is not None:
             ui.section("Human-reference spot check")
             st.markdown(
-                f"<div class='rl-muted'>Retrained without this audience's {h['n_validation_hooks']} human-validated "
+                f"<div class='rl-muted'>Retrained without this audience's {h['n_validation_hooks']} double-coded "
                 f"hooks, the classifier matched the A = B human consensus on <b>{ui.pct(h['match_consensus'])}</b> of "
                 f"{h['n_consensus']} hooks (annotator A {ui.pct(h['match_annotator_A'])}, B "
                 f"{ui.pct(h['match_annotator_B'])}). The sample is tiny, but it shows the classifier is a draft "

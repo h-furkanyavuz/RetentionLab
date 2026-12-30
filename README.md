@@ -8,8 +8,8 @@ RetentionLab is a Streamlit MVP made of **two independent prediction systems und
 
 | Audience mode | Trained on | Models |
 |---|---|---|
-| **Turkish / Turkish Audience** | Turkish channel only: 411 hooks (400 with a category label) | Turkish hook-category classifier + Turkish APV regressor |
-| **English / Global Audience** | English channel only: 377 hooks (336 with a category label) | English hook-category classifier + English APV regressor |
+| **Turkish / Turkish Audience** | Turkish channel only: 411 hooks (397 with a category label) | Turkish hook-category classifier + Turkish APV regressor |
+| **English / Global Audience** | English channel only: 377 hooks (335 with a category label) | English hook-category classifier + English APV regressor |
 
 The two datasets are never combined. Each system has its own preprocessing (Turkish-aware lower-casing for TR),
 its own TF-IDF vocabulary and its own fitted pipelines. The audience the user selects decides which system answers.
@@ -28,17 +28,21 @@ These are estimates from one channel's history per audience, not guarantees for 
 
 | System | Classifier: accuracy / macro-F1 | Majority baseline | APV: MAE / R² | Mean baseline MAE |
 |---|---|---|---|---|
-| Turkish / Turkish Audience | 72.5 % / 0.47 (5 categories) | 70.0 % / 0.16 | 4.9 pts / 0.40 | 6.1 pts |
-| English / Global Audience | 46.3 % / 0.50 (7 categories) | 41.8 % / 0.08 | 6.9 pts / 0.59 | 11.6 pts |
+| Turkish / Turkish Audience | 73.8 % / 0.35 (5 categories) | 70.0 % / 0.16 | 4.9 pts / 0.40 | 6.1 pts |
+| English / Global Audience | 44.8 % / 0.46 (7 categories) | 41.8 % / 0.08 | 6.9 pts / 0.59 | 11.6 pts |
 
-Human validation (A vs B, 20 hooks): Cohen's κ 0.76 (95 % CI 0.52–0.94), 80 % raw agreement. This is preliminary.
+Human validation (A vs B, 20 hooks, corrected sheets of 29 Dec 2026): Cohen's κ 0.54 (95 % CI 0.26–0.76), 60 % raw
+agreement. This is below the protocol's 0.60 threshold, so the codebook is not validated yet. The figures from the
+first submission (κ 0.76) are superseded: the first B sheet had inherited fields from sheet A.
 
 Important caveats:
 * **The Turkish data contain no Heartwarming or Sadness hooks**, so the Turkish classifier cannot predict those
   two categories. The app still lists all seven categories and marks those two as "no data".
 * In both systems, adding hook wording did not improve the APV error beyond one standard error, so the selected
   APV models use duration only.
-* The classifiers are trained mostly on preliminary AI-assisted labels.
+* The classifiers are trained mostly on preliminary AI-assisted labels (720 of 732; 12 are human consensus labels).
+* Classifier selection is not stable: the best candidates differ by less than 0.01 in cross-validated macro-F1,
+  and the selected candidate changed in both systems when the corrected validation labels were applied.
 
 Details: [`docs/PROJECT_OVERVIEW.md`](docs/PROJECT_OVERVIEW.md), [`docs/MODEL_RESULTS.md`](docs/MODEL_RESULTS.md),
 [`docs/HUMAN_VALIDATION_RESULTS.md`](docs/HUMAN_VALIDATION_RESULTS.md).
@@ -79,7 +83,8 @@ pip install -r requirements-dev.txt     # runtime + pytest
 The research data are private and are **not** in this repository. Run every command from the repository root.
 
 ```bash
-# 1. Copy the five research files into data/raw/ (read-only copy, with SHA-256 manifest)
+# 1. Copy the five research files into data/raw/ (read-only copy, with SHA-256 manifest).
+#    The validation sheets are stored as *_corrected.xlsx; the first submissions in data/raw are never overwritten.
 python -m scripts.import_research_data --source "<path to the research folder>"
 
 # 2. Build the modelling table (data/processed/)
@@ -111,9 +116,9 @@ The app opens at http://localhost:8501. Without trained artifacts it shows the s
 python -m pytest
 ```
 
-There are 43 tests, including checks that the two systems share no data, vectorizer or fitted model, and that the
+There are 46 tests, including checks that the two systems share no data, vectorizer or fitted model, and that the
 selected audience alone decides which models answer. On a fresh clone, without the private data or models, the
-17 data- and model-dependent tests are skipped and the other 26 run.
+19 data- and model-dependent tests are skipped and the other 27 run.
 
 ## Data protection
 

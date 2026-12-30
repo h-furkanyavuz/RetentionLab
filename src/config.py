@@ -29,8 +29,19 @@ SOURCE_FILES: dict[str, tuple[str, str]] = {
     "english_workbook": ("Book1_filled.xlsx", "Book1_filled.xlsx"),
     "turkish_workbook": ("turkish/Turkish-dataset_filled.xlsx", "Turkish-dataset_filled.xlsx"),
     "ai_annotations": ("Hook_AI_Annotations.xlsx", "Hook_AI_Annotations.xlsx"),
-    "validation_a": ("Hook_Human_Validation_A.xlsx", "Hook_Human_Validation_A.xlsx"),
-    "validation_b": ("Hook_Human_Validation_B.xlsx", "Hook_Human_Validation_B.xlsx"),
+    # Corrected validation sheets (saved 29 Dec 2026). They are stored with a "_corrected" suffix so
+    # that the first submissions of 10 Dec 2026 stay in data/raw untouched (see SUPERSEDED_FILES).
+    "validation_a": ("Hook_Human_Validation_A.xlsx", "Hook_Human_Validation_A_corrected.xlsx"),
+    "validation_b": ("Hook_Human_Validation_B.xlsx", "Hook_Human_Validation_B_corrected.xlsx"),
+}
+
+# First submissions of the validation sheets (10 Dec 2026). Sheet B was started from a copy of
+# sheet A that already contained A's secondary tags, so its secondary fields were not B's own
+# work. Both files are kept as evidence, are never overwritten by the import script and are not
+# used for reliability statistics or training labels. Key: logical name -> file name in data/raw.
+SUPERSEDED_FILES: dict[str, str] = {
+    "validation_a_original": "Hook_Human_Validation_A.xlsx",
+    "validation_b_original": "Hook_Human_Validation_B.xlsx",
 }
 
 SUPPLEMENTARY_GROUPS_FILE = REFERENCE_DIR / "supplementary_clip_groups.csv"
@@ -41,6 +52,11 @@ INVENTORY_FILE = PROCESSED_DIR / "dataset_inventory.json"
 def raw_path(name: str) -> Path:
     """Path of an authoritative source file inside ``data/raw``."""
     return RAW_DIR / SOURCE_FILES[name][1]
+
+
+def superseded_path(name: str) -> Path:
+    """Path of a superseded (kept, unused) file inside ``data/raw``."""
+    return RAW_DIR / SUPERSEDED_FILES[name]
 
 
 # --- Datasets / markets -----------------------------------------------------

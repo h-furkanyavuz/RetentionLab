@@ -185,8 +185,9 @@ def load_validation_sheet(path: Path) -> tuple[pd.DataFrame, dict]:
     Returns the annotations and the annotator metadata (A/B, name, date).
 
     Interpretation rules (documented in the validation report):
-    * Secondary-tag cells contain only "Yes" entries in the submitted sheets; a
-      blank tag cell is read as "not tagged" (No).
+    * Secondary-tag cells hold explicit Yes/No values in the corrected sheets.
+      The first submissions held only "Yes" entries; a blank tag cell is read
+      as "not tagged" (No).
     * The reliability label is the Primary Category, or "No Verbal Gap" when
       No Verbal Gap = Yes / the primary category is blank (protocol §7.1).
     Nothing in the sheet is altered.

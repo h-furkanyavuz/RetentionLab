@@ -39,3 +39,10 @@ def test_confusion_totals():
     m = ag.confusion(A, B, ["x", "y", "z"])
     assert int(m.values.sum()) == len(A)
     assert int(m.values.trace()) == 7
+
+
+def test_import_never_overwrites_superseded_validation_sheets():
+    """The first validation submissions are kept as evidence under their own file names."""
+    from src import config
+    targets = {target for _, target in config.SOURCE_FILES.values()}
+    assert not targets & set(config.SUPERSEDED_FILES.values())

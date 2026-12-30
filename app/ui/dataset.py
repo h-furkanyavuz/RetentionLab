@@ -75,11 +75,24 @@ def _validation(v: dict) -> None:
         c = v.get("claude_comparison", {})
         ui.tile("AI label vs human consensus", ui.pct(c.get("claude_vs_human_consensus", 0)),
                 f"on {c.get('claude_vs_human_consensus_n', 0)} agreed hooks")
+    k = p["kappa"]
+    if k is None:
+        verdict = "Combined κ is undefined for these sheets."
+    elif k >= 0.70:
+        verdict = ("Combined κ meets the protocol's 0.70 target, but with n = 20 the confidence interval is wide "
+                   "and the result is <b>preliminary</b>.")
+    elif k >= 0.60:
+        verdict = ("Combined κ is in the protocol's intermediate range (0.60–0.69): category-level disagreements "
+                   "must be reviewed before the codebook is used further. The result is <b>preliminary</b>.")
+    else:
+        verdict = ("Combined κ is <b>below the protocol's 0.60 threshold</b>, so the codebook is not validated yet: "
+                   "the category definitions or decision rules have to be revised and another validation round run. "
+                   "With n = 20 the confidence interval is wide.")
     ui.callout(
-        "Furkan (A) and Yağız (B) both labelled the same 20 hooks with codebook v1.0a. Combined κ meets the "
-        "protocol's 0.70 target, but with n = 20 the confidence interval is wide and the result is <b>preliminary</b>. "
-        "The AI labels used for training agree with the human consensus less often than the two humans agree with "
-        "each other.", kind="info")
+        "Furkan (A) and Yağız (B) both labelled the same 20 hooks with codebook v1.0a. These figures come from the "
+        "corrected validation sheets; the first submission is superseded because sheet B had inherited fields from "
+        f"sheet A. {verdict} The disagreements are not adjudicated. The AI draft labels are not an annotator in "
+        "this calculation.", kind="info" if (k is not None and k >= 0.60) else "warn")
     a, b = st.columns(2, gap="large")
     with a:
         ui.section("By language (preliminary, n = 10 each)")
@@ -105,8 +118,8 @@ def _method(inv: dict) -> None:
         ("6 · Two independent systems", "Turkish / Turkish Audience and English / Global Audience are trained "
                                         "separately, each on its own language's data only, with its own "
                                         "preprocessing and TF-IDF vocabulary. Each has a hook-category classifier "
-                                        "(TF-IDF + logistic regression) and an APV regressor (Ridge on a duration "
-                                        "spline). Grouped splits keep re-uploads and identical hooks together."),
+                                        "(TF-IDF features with a linear text classifier chosen by cross-validation) "
+                                        "and an APV regressor (Ridge on a duration spline). Grouped splits keep re-uploads and identical hooks together."),
     ]
     for title, text in steps:
         st.markdown(f"**{title}** — {text}")

@@ -3,7 +3,9 @@
 Inputs (all read-only, see data/README.md):
 * Book1_filled.xlsx / Turkish-dataset_filled.xlsx — video metrics + reviewed Hook Text
 * Hook_AI_Annotations.xlsx — Claude's preliminary codebook-v1.0a labels
-* Hook_Human_Validation_A/B.xlsx — Furkan's and Yağız's labels (20 hooks)
+* Hook_Human_Validation_A/B_corrected.xlsx — Furkan's and Yağız's corrected
+  labels for the 20 validation hooks (the first submissions are superseded,
+  see config.SUPERSEDED_FILES)
 
 Label policy for the classifier (``primary_label`` / ``label_source``):
 * Validation hooks where both human annotators chose the same primary category

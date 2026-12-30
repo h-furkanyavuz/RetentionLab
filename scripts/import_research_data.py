@@ -5,6 +5,8 @@ Usage:
 
 The source folder is never modified. A MANIFEST.json with SHA-256 checksums is
 written next to the copies so every model run can be traced to exact inputs.
+The first validation submissions listed in ``config.SUPERSEDED_FILES`` are never
+overwritten; their checksums are recorded under "superseded".
 """
 from __future__ import annotations
 
@@ -33,7 +35,12 @@ def main() -> None:
     source = Path(args.source)
     config.RAW_DIR.mkdir(parents=True, exist_ok=True)
 
-    manifest = {"imported_at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "files": {}}
+    protected = set(config.SUPERSEDED_FILES.values())
+    clash = protected & {target for _, target in config.SOURCE_FILES.values()}
+    if clash:
+        raise SystemExit(f"Import would overwrite superseded evidence files: {sorted(clash)}")
+
+    manifest = {"imported_at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "files": {}, "superseded": {}}
     for name, (rel, target_name) in config.SOURCE_FILES.items():
         src = source / rel
         if not src.exists():
@@ -48,6 +55,16 @@ def main() -> None:
             "bytes": dst.stat().st_size,
         }
         print(f"copied {rel} -> {dst}")
+    for name, file_name in config.SUPERSEDED_FILES.items():
+        kept = config.RAW_DIR / file_name
+        if kept.exists():
+            manifest["superseded"][name] = {
+                "file": file_name,
+                "sha256": sha256(kept),
+                "modified": datetime.fromtimestamp(kept.stat().st_mtime).isoformat(timespec="seconds"),
+                "bytes": kept.stat().st_size,
+                "note": "first submission of 10 Dec 2026; kept as evidence, not used by the pipeline",
+            }
     (config.RAW_DIR / "MANIFEST.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
     print(f"Manifest written to {config.RAW_DIR / 'MANIFEST.json'}")
 

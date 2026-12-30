@@ -42,26 +42,26 @@ from each video's opening narration, and speech-recognition errors were reviewed
 | Videos in the exports | 380 | 435 | 815 |
 | Excluded: no usable hook text | 3 | 24 | 27 |
 | **Usable hooks (APV regression)** | **377** | **411** | **788** |
-| **Labelled hooks (classifier)** | **336** | **400** | **736** |
+| **Labelled hooks (classifier)** | **335** | **397** | **732** |
 | Median APV (middle 50 %) | 95.9 % (87.0–107.0) | 88.0 % (83.4–92.8) | |
 | Median duration (middle 50 %) | 30 s (22–39) | 31 s (28–35) | |
 
 APV above 100 % is normal for Shorts because viewers replay them.
 
-The classifier uses 52 fewer hooks than the regressor: 48 hooks flagged *No Verbal Gap* have no primary category, and
-4 hooks on which the two human annotators disagreed are left out.
+The classifier uses 56 fewer hooks than the regressor: 48 hooks flagged *No Verbal Gap* have no primary category, and
+8 hooks on which the two human annotators disagreed are left out until they are adjudicated.
 
 ### Labelled hooks per category
 
 | Category | English | Turkish | Total |
 |---|---|---|---|
-| Emotional / Heartwarming Curiosity | 48 | 0 | 48 |
+| Emotional / Heartwarming Curiosity | 47 | 0 | 47 |
 | Heartbreaking / Sadness Curiosity | 33 | 0 | 33 |
-| Danger / Threat Curiosity | 11 | 4 | 15 |
+| Danger / Threat Curiosity | 11 | 3 | 14 |
 | Shock / Twist Curiosity | 32 | 26 | 58 |
-| Lesson / Practical Takeaway | 18 | 34 | 52 |
-| Mystery / Hidden Information | 52 | 282 | 334 |
-| Anticipation / Reveal Curiosity | 142 | 54 | 196 |
+| Lesson / Practical Takeaway | 18 | 35 | 53 |
+| Mystery / Hidden Information | 52 | 281 | 333 |
+| Anticipation / Reveal Curiosity | 142 | 52 | 194 |
 
 ## 4. Methodology
 
@@ -71,9 +71,13 @@ The classifier uses 52 fewer hooks than the regressor: 48 hooks flagged *No Verb
   secondary tags. *No Verbal Gap* is a quality-control flag, not an eighth category.
 * **AI-assisted first pass.** Claude applied the codebook to all 788 hooks. These are preliminary working labels,
   not ground truth.
-* **Human validation.** Both team members labelled the same sample of 20 hooks (10 English, 10 Turkish).
-* **Training labels.** 720 labels come from the AI-assisted pass. For the 16 validation hooks on which both
-  annotators agreed, the human label is used instead.
+* **Human validation.** Both team members labelled the same sample of 20 hooks (10 English, 10 Turkish). The first
+  B sheet (10 Dec 2026) had been started from a copy of sheet A and inherited A's secondary fields, so annotator B
+  repeated the annotation. The corrected sheets (29 Dec 2026) replace the first submission, which is kept in
+  `data/raw` as evidence and is not used.
+* **Training labels.** 720 labels come from the AI-assisted pass. For the 12 validation hooks on which both
+  annotators agreed, the human label is used instead. The 8 hooks on which they disagreed are not adjudicated and
+  are left out.
 
 ### Modelling
 
@@ -83,8 +87,10 @@ The classifier uses 52 fewer hooks than the regressor: 48 hooks flagged *No Verb
   model selection, and grouped 5-fold cross-validation on the rest. Related videos (re-uploads, probable re-uploads
   and identical hook texts) always stay on the same side of a split.
 * **Classifier.** 13 candidates per system, selected by cross-validated macro-F1: a majority baseline, TF-IDF with
-  logistic regression, and TF-IDF with Complement Naive Bayes. Both systems selected word and character TF-IDF with
-  class-balanced logistic regression.
+  logistic regression, and TF-IDF with Complement Naive Bayes. With the corrected labels the Turkish system selects
+  word and character TF-IDF with Complement Naive Bayes, and the English system selects word TF-IDF with
+  class-balanced logistic regression. The leading candidates differ by less than 0.01 in cross-validated macro-F1,
+  and both selections changed when four training rows changed, so the choice between them is not stable.
 * **APV regressor.** A mean baseline, Ridge regression on a duration spline, Ridge with hook text added, and random
   forests with and without text. The simplest model within one standard error of the best is selected. In both
   systems this is Ridge regression on duration only.
@@ -93,13 +99,18 @@ The classifier uses 52 fewer hooks than the regressor: 48 hooks flagged *No Verb
 
 | Sample | n | Raw agreement | Cohen's κ | 95 % CI |
 |---|---|---|---|---|
-| Combined | 20 | 80 % | 0.758 | 0.517–0.938 |
-| English | 10 | 80 % | 0.730 | 0.333–1.000 |
-| Turkish | 10 | 80 % | 0.747 | 0.425–1.000 |
+| Combined | 20 | 60 % | 0.536 | 0.261–0.762 |
+| English | 10 | 70 % | 0.620 | 0.250–0.869 |
+| Turkish | 10 | 50 % | 0.405 | 0.070–0.740 |
 
-The combined point estimate is above the project target of 0.70, but the sample is small and the confidence interval
-is wide. This is a preliminary pilot estimate, not established reliability. The AI-assisted labels match the human
-label on 69 % of the 16 hooks where both annotators agree.
+These figures come from the corrected sheets. The combined estimate is below the protocol's 0.60 threshold, so the
+codebook is not validated: the category definitions or decision rules have to be revised and another validation
+round run. The sample is small and the interval is wide. Annotator B's corrected sheet is a repeat annotation of the
+same 20 hooks, not a fresh validation sample; during the repeat he did not see annotator A's primary categories or
+the AI-assisted draft labels. A fresh, larger blind round on new hooks is planned for CSE 492. The eight
+disagreements are not adjudicated. The first
+submission gave κ = 0.758 (80 %); that value is superseded and must not be cited as reliability. The AI-assisted
+labels match the human label on 11 of the 12 hooks where both annotators agree.
 
 Details: [HUMAN_VALIDATION_RESULTS.md](HUMAN_VALIDATION_RESULTS.md).
 
@@ -109,8 +120,8 @@ Details: [HUMAN_VALIDATION_RESULTS.md](HUMAN_VALIDATION_RESULTS.md).
 
 | System | Test hooks | Categories covered | Accuracy | Macro-F1 | Majority baseline (accuracy / macro-F1) |
 |---|---|---|---|---|---|
-| Turkish | 80 | 5 of 7 | 72.5 % | 0.47 | 70.0 % / 0.16 |
-| English | 67 | 7 of 7 | 46.3 % | 0.50 | 41.8 % / 0.08 |
+| Turkish | 80 | 5 of 7 | 73.8 % | 0.35 | 70.0 % / 0.16 |
+| English | 67 | 7 of 7 | 44.8 % | 0.46 | 41.8 % / 0.08 |
 
 **APV**
 
@@ -132,11 +143,15 @@ Details: [MODEL_RESULTS.md](MODEL_RESULTS.md).
 * **One channel per language.** Language, niche and channel cannot be separated, and results may not transfer to
   other channels.
 * **Mostly AI-assisted labels.** Classifier scores measure agreement with working labels, not with validated human
-  ground truth. When retrained without the validation hooks, the classifiers matched the human consensus on 3 of 8
-  Turkish and 4 of 8 English hooks.
+  ground truth. When retrained without the validation hooks, the classifiers matched the human consensus on 2 of 5
+  Turkish and 4 of 7 English hooks.
+* **Reliability not established.** Inter-annotator agreement on the 20-hook sample is κ = 0.54, below the
+  protocol's threshold.
 * **Missing Turkish categories.** The Turkish data contain no Heartwarming or Sadness hooks, so the Turkish system
   cannot predict them. The app marks them "no data".
-* **Small and imbalanced data.** Mystery is about 70 % of the Turkish labels. Danger has only 15 examples overall.
+* **Small and imbalanced data.** Mystery is about 70 % of the Turkish labels. Danger has only 14 examples overall
+  (3 Turkish). The Turkish hold-out set contains no Danger hook, and on that set the Turkish classifier recognised
+  none of the Twist or Anticipation hooks.
 * **No Verbal Gap is not detected.** The classifier always returns one of the categories it was trained on.
 * **Observational data.** APV also depends on visuals, sound, topic and distribution, which are not modelled. The
   results are associations, not causal effects.
@@ -169,7 +184,10 @@ git-ignored, so a fresh clone shows setup instructions instead of predictions. S
 
 These features are **not** part of the current MVP:
 
-* a larger human-validated sample;
+* adjudication of the open disagreements, a codebook revision and a larger, blind validation round (the protocol
+  specifies 120 new hooks, 60 per language, followed by a 40-hook confirmation round);
+* a larger research dataset, in particular Turkish hooks in the Heartwarming, Sadness and Danger categories and
+  further channels and niches;
 * video upload, automatic transcription and hook-boundary detection;
 * visual and audio hook features;
 * more channels, so that language can be separated from niche.

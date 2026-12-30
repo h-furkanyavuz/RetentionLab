@@ -12,7 +12,11 @@ def test_inventory_counts():
     assert inv["videos_total"] == 815
     assert inv["hooks_usable"] == 788
     assert sum(inv["empty_hook_text"].values()) == 27
-    assert int(t["use_for_classification"].sum()) == 736
+    # Corrected validation sheets (29 Dec 2026): 12 consensus hooks, 8 unresolved disagreements.
+    assert int(t["use_for_classification"].sum()) == 732
+    assert inv["classification_label_source"] == {"ai_v1.0a": 720, "human_consensus": 12}
+    assert inv["validation_status"] == {"A and B agree": 12, "A and B disagree (adjudication pending)": 8}
+    assert inv["classification_rows"] + 48 + 8 == inv["hooks_usable"]   # + No Verbal Gap + unresolved
     assert int(t["use_for_regression"].sum()) == 788
 
 

@@ -119,16 +119,18 @@ class LanguageSystem:
         """Words/phrases in the hook that most increased the predicted category's score."""
         est = self.classifier.named_steps.get("model")
         feats = self.classifier.named_steps.get("features")
-        if not hasattr(est, "coef_") or category not in est.classes_:
+        weights = _class_weights(est)
+        if weights is None or category not in est.classes_:
             return []
         Z = feats.transform(X)
         names = feats.get_feature_names_out()
-        coef = est.coef_[list(est.classes_).index(category)]
+        coef = weights[list(est.classes_).index(category)]
         z = Z.tocsr() if hasattr(Z, "tocsr") else Z
         contrib = z.data * coef[z.indices]
-        rows = [(names[i], c) for i, c in zip(z.indices, contrib) if "__word__" in names[i] and c > 0]
+        rows = [(_word_term(names[i]), c) for i, c in zip(z.indices, contrib) if c > 0]
+        rows = [(t, c) for t, c in rows if t is not None]
         rows.sort(key=lambda r: -r[1])
-        return [n.split("__word__")[-1] for n, _ in rows[:k]]
+        return [t for t, _ in rows[:k]]
 
     # ------------------------------------------------------------------ APV
     def predict_apv(self, hook_text: str, duration_s: float) -> tuple[float, float, float, dict | None]:
@@ -202,6 +204,30 @@ class RetentionLabPredictor:
             apv=apv, apv_low=apv_lo, apv_high=apv_hi, apv_breakdown=breakdown,
             reference=ref, detected_language=lang, warnings=warnings,
         )
+
+
+def _class_weights(est):
+    """Per-class linear term weights of a fitted text classifier, or None if it has none.
+
+    Logistic regression: its coefficients. Complement Naive Bayes: its feature weights
+    centred across the classes, so that a positive value means the term favours this
+    category over the others (the raw weights are all positive).
+    """
+    if hasattr(est, "coef_"):
+        return est.coef_
+    if hasattr(est, "feature_log_prob_"):
+        w = np.asarray(est.feature_log_prob_)
+        return w - w.mean(axis=0, keepdims=True)
+    return None
+
+
+def _word_term(feature_name: str) -> str | None:
+    """Readable word/phrase for a word-level TF-IDF feature; None for character n-grams."""
+    if "__char__" in feature_name:
+        return None
+    if "__word__" in feature_name:
+        return feature_name.split("__word__")[-1]
+    return feature_name.split("__", 1)[-1]      # word-only vectorizer: "text__<term>"
 
 
 def _percentile(value: float, quantiles: dict) -> float | None:

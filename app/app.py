@@ -73,7 +73,7 @@ def main() -> None:
     with t3:
         dataset.render(predictor.summary)
     with t4:
-        about.render(predictor.metadata)
+        about.render(predictor.metadata, predictor.summary)
 
 
 main()

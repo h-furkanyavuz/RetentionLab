@@ -198,7 +198,7 @@ def _category_panel(r: PredictionResult) -> None:
         )
     ui.callout(
         "<b>How to read this.</b> The classifier learned from this audience's working labels (mostly preliminary "
-        "AI-assisted labels under codebook v1.0a; only 20 hooks have been human-validated so far). It always "
+        "AI-assisted labels under codebook v1.0a; only 20 hooks have been double-coded by the researchers so far). It always "
         "chooses a category and cannot detect the <i>No Verbal Gap</i> flag: "
         + ui.esc(NO_VERBAL_GAP_DESCRIPTION),
     )

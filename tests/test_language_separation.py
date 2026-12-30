@@ -59,16 +59,20 @@ def test_saved_systems_are_independent(predictor):
     assert v_en != v_tr
     assert "ve" in v_tr and "ve" not in v_en          # Turkish "and"
     assert "the" in v_en and "the" not in v_tr
-    assert en.classifier.named_steps["features"].transformers_[0][1].transformer_list[0][1].preprocessor is preprocess_en
-    assert tr.classifier.named_steps["features"].transformers_[0][1].transformer_list[0][1].preprocessor is preprocess_tr
+    assert _fitted_word_vectorizer(en.classifier).preprocessor is preprocess_en
+    assert _fitted_word_vectorizer(tr.classifier).preprocessor is preprocess_tr
     assert set(tr.supported) <= set(en.supported)
     assert "Emotional / Heartwarming Curiosity" in tr.unsupported
 
 
-def _fitted_vocab(classifier):
+def _fitted_word_vectorizer(classifier):
+    """Word-level TF-IDF vectorizer of a fitted classifier (word-only or word + character features)."""
     text = classifier.named_steps["features"].named_transformers_["text"]
-    word = text.transformer_list[0][1] if hasattr(text, "transformer_list") else text
-    return set(word.vocabulary_)
+    return text.transformer_list[0][1] if hasattr(text, "transformer_list") else text
+
+
+def _fitted_vocab(classifier):
+    return set(_fitted_word_vectorizer(classifier).vocabulary_)
 
 
 @needs_artifacts
